@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      routes:
+        # ── Book Service routes ───────────────────────────────────────────────
+        - id: book-service-books
+          uri: ${BOOK_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/books/**
+          filters:
+            - StripPrefix=0
+
+        - id: book-service-borrows
+          uri: ${BOOK_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/borrows/**
+          filters:
+            - StripPrefix=0
+
+        - id: book-service-purchase-orders
+          uri: ${BOOK_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/purchase-orders/**
+          filters:
+            - StripPrefix=0
+
+        # ── Vendor Service routes ─────────────────────────────────────────────
+        - id: vendor-service
+          uri: ${VENDOR_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/vendors/**
+          filters:
+            - StripPrefix=0
+
+        - id: vendor-delivery
+          uri: ${VENDOR_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/vendor/delivery-confirmed
+          filters:
+            - StripPrefix=0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
